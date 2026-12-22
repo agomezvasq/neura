@@ -1,0 +1,33 @@
+
+// ---------- plans: things in the calendar. The first ones are examples; they stay on the days they were first shown
+const TINTS = [['#1f6fd0', 'Blue'], ['#0f7a56', 'Green'], ['#c23f28', 'Red'], ['#7a4fd0', 'Violet'], ['#3a4657', 'Grey']];
+const dayFrom = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), daysTo = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5), readDay = (key) => { const [y, m, d] = key.split('/').map(Number); return new Date(y, m - 1, d); };
+const plansOn = (s, d) => {
+  const key = dateOf(d), n = s.born ? daysTo(readDay(s.born), d) : 0, first = (EVENTS[n] || []).map(([from, to, title, tint], i) => ({ id: `e${n}.${i}`.replace('-', 'm'), date: key, from, to, title, tint, example: true })).filter((p) => !s.hidden.includes(p.id));
+  return [...first, ...s.plans.filter((p) => p.date === key)].sort((a, b) => a.from - b.from || a.to - b.to);
+};
+const hourWord = (h) => `${(Math.floor(h) + 11) % 12 + 1}:${pad(Math.round((h % 1) * 60))} ${h % 24 < 12 ? 'AM' : 'PM'}`;
+//@VIEW@
+    // ---------- calendar
+    const plansNow = plansOn(s, day), HOUR = 46, lanes = []; for (const p of plansNow) { let g = lanes[lanes.length - 1]; if (!g || p.from >= g.end) lanes.push(g = { end: 0, cols: [] }); let c = g.cols.findIndex((x) => x <= p.from); if (c < 0) { c = g.cols.length; g.cols.push(0); } g.cols[c] = p.to; g.end = Math.max(g.end, p.to); p.col = c; p.group = g; }
+    const edit = s.plan, tune = (o) => this.setState((x) => ({ plan: { ...x.plan, ...o } })), at30 = (e) => { const r = e.currentTarget.getBoundingClientRect(); return Math.max(0, Math.min(23.5, Math.floor(((e.clientY - r.top) / r.height) * 48) / 2)); };
+    const start = (o = {}) => { const h = s.day === 0 ? Math.min(22, Math.ceil(hr)) : 9; this.setState({ plan: { id: null, date: dateOf(day), from: h, to: h + 1, title: '', tint: TINTS[0][0], open: true, ...o } }); };
+    const planDay = edit ? readDay(edit.date) : day, planOff = daysTo(now, planDay), slot = (a, b) => Array.from({ length: Math.round((b - a) * 4) + 1 }, (_, i) => a + i / 4).map((h) => ({ v: h, t: hourWord(h) }));
+    const cg = {
+      scroll: (this.calRef ||= (el) => { this.calEl = el; if (el) { const h = Math.max(0, (this.calSeen ?? 8) - 0.5); el.scrollTop = h * 46; } }), tall: HOUR * 24, add: () => start(),
+      down: (e) => { if (e.button || e.target.closest('button') || e.pointerType === 'touch') return; const h = at30(e); e.currentTarget.setPointerCapture(e.pointerId); this.pull = h; start({ from: h, to: h + 1, open: false }); },
+      move: (e) => { if (this.pull === undefined) return; const h = at30(e), a = Math.min(this.pull, h), b = Math.max(this.pull, h) + 0.5; if (h !== this.pull) this.pulled = true; if (this.pulled) tune({ from: a, to: Math.max(b, a + 0.5) }); },
+      up: () => { if (this.pull === undefined) return; this.pull = undefined; this.pulled = false; tune({ open: true }); },
+      tap: (e) => { if (e.nativeEvent.pointerType !== 'touch' || e.target.closest('button')) return; const h = at30(e); start({ from: h, to: h + 1 }); },
+      lines: Array.from({ length: 24 }, (_, h) => ({ t: h ? `${(h + 11) % 12 + 1} ${h < 12 ? 'AM' : 'PM'}` : '', top: `${h * HOUR}px` })),
+      list: plansNow.map((p) => { const n = p.group.cols.length, tall = (p.to - p.from) * HOUR - 2, low = tall < 38; return { title: p.title, time: `${hourWord(p.from)} to ${hourWord(p.to)}`, small: low ? 'none' : 'block', open: () => this.setState({ plan: { ...p, group: undefined, open: true } }), box: `position: absolute; left: calc(52px + (100% - 52px) * ${p.col / n}); width: calc((100% - 52px) / ${n} - ${n > 1 ? 3 : 0}px); top: ${p.from * HOUR + 1}px; height: ${Math.max(18, tall)}px; box-sizing: border-box; border: 0; margin: 0; padding: ${low ? '0 10px' : '5px 12px'}; border-radius: 7px; background: ${p.tint}; color: #ffffff; font: inherit; text-align: left; line-height: 1.22; overflow: hidden; display: flex; flex-direction: column; justify-content: ${low ? 'center' : 'flex-start'}; cursor: pointer` }; }),
+      ghost: !!edit && !edit.id && edit.date === dateOf(day), ghostBox: edit ? `position: absolute; left: 52px; right: 0; top: ${edit.from * HOUR + 1}px; height: ${(edit.to - edit.from) * HOUR - 2}px; box-sizing: border-box; padding: 5px 12px; border-radius: 7px; background: ${edit.tint}; opacity: 0.72; color: #ffffff; font-size: 13px; pointer-events: none` : '', ghostTime: edit ? `${hourWord(edit.from)} to ${hourWord(edit.to)}` : '',
+      now: s.day === 0, nowBox: `position: absolute; left: 48px; right: 0; top: ${hr * HOUR}px; height: 2px; background: #e2503a; pointer-events: none`,
+      editing: !!edit && edit.open, head: edit && edit.id ? 'Change this' : 'New event', name: edit ? edit.title : '', setName: (e) => tune({ title: e.target.value }), focus: (this.planFocus ||= (el) => { if (el) setTimeout(() => el.focus({ preventScroll: true }), 40); }),
+      day: planOff === 0 ? 'Today' : planOff === 1 ? 'Tomorrow' : `${DAYS[planDay.getDay()]} ${planDay.getDate()} ${MONTHS[planDay.getMonth()]}`, sooner: () => tune({ date: dateOf(dayFrom(planDay, -1)) }), later: () => tune({ date: dateOf(dayFrom(planDay, 1)) }),
+      from: edit ? edit.from : 9, to: edit ? edit.to : 10, froms: edit ? slot(0, 23.75) : [], tos: edit ? slot(Math.min(23.75, edit.from) + 0.25, 24) : [], setFrom: (e) => { const from = Number(e.target.value), long = edit.to - edit.from; tune({ from, to: Math.min(24, from + long) }); }, setTo: (e) => tune({ to: Number(e.target.value) }),
+      tints: TINTS.map(([c, name]) => ({ name, on: !!edit && edit.tint === c, pick: () => tune({ tint: c }), box: `width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: ${c}; box-shadow: ${edit && edit.tint === c ? '0 0 0 2px var(--pop), 0 0 0 4px var(--ink)' : 'none'}; cursor: pointer` })),
+      close: () => this.setState({ plan: null }), key: (e) => { if (e.key === 'Escape') { e.stopPropagation(); this.setState({ plan: null }); } }, old: !!edit && !!edit.id,
+      save: (e) => { e.preventDefault(); if (!edit) return; const p = { id: edit.id && !edit.example ? edit.id : `p${Date.now().toString(36)}`, date: edit.date, from: edit.from, to: edit.to, title: edit.title.trim() || 'Untitled', tint: edit.tint }; this.calSeen = p.from - 1; this.setState({ plans: [...s.plans.filter((x) => x.id !== p.id), p], hidden: edit.example ? [...s.hidden, edit.id] : s.hidden, plan: null, day: planOff }); },
+      drop: () => this.setState(edit.example ? { hidden: [...s.hidden, edit.id], plan: null } : { plans: s.plans.filter((x) => x.id !== edit.id), plan: null })
+    };
