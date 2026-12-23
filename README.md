@@ -57,4 +57,4 @@ NASA does not endorse this project. The other pictures were generated for it.
 
 ---
 
-<a href="https://claude.com"><img src="https://cdn.simpleicons.org/claudecode" width="18" height="23" align="texttop" alt="Claude Code"></a>&nbsp; Built with the help of Claude.
+<a href="https://claude.ai"><img src="https://cdn.simpleicons.org/claudecode" width="18" height="25" align="texttop" alt="Claude Code"></a>&nbsp; Built with the help of Claude.
