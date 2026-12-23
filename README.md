@@ -54,3 +54,7 @@ The Moon and Earth maps were resized and combined from texture files that ship w
 | `img/earth-sky.jpg` | three-globe, `clouds.png` and `earth-water.png`, plus a city lights layer whose source file is not confirmed | Cloud, water and city lights maps |
 
 NASA does not endorse this project. The other pictures were generated for it.
+
+---
+
+Built with the help of Claude
