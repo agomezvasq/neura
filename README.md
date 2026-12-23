@@ -44,4 +44,13 @@ On claude.ai, notes, events, messages and settings are saved to your account. An
 
 ## Pictures
 
-The Moon and Earth maps look like NASA imagery, but their exact source wasn't recorded. Check it before making this repository public. The other pictures were generated for this project.
+The Moon and Earth maps were resized and combined from texture files that ship with [globe.gl](https://github.com/vasturiano/globe.gl) and [three-globe](https://github.com/vasturiano/three-globe). They were identified by comparing the images, not from a record kept at the time.
+
+| File | Made from | Original data |
+| --- | --- | --- |
+| `img/moon-map.jpg` | globe.gl, `lunar_surface.jpg` | NASA / Goddard Space Flight Center / Arizona State University, Lunar Reconnaissance Orbiter |
+| `img/moon-relief.jpg` | globe.gl, `lunar_bumpmap.jpg` | Moon height map |
+| `img/earth.jpg` | three-globe, `earth-blue-marble.jpg` | NASA, Blue Marble |
+| `img/earth-sky.jpg` | three-globe, `clouds.png` and `earth-water.png`, plus a city lights layer whose source file is not confirmed | Cloud, water and city lights maps |
+
+NASA does not endorse this project. The other pictures were generated for it.
